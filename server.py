@@ -164,7 +164,7 @@ KSYNC = "https://ksync.arcanescripts.com/custom/redir-url?videoUrl="
 # 画面の足元に出すリンク
 PROFILE = "https://github.com/suto648"
 REPO = "https://github.com/suto648/vrc-video-redirect"
-SPONSOR = "https://github.com/sponsors/suto648"
+SPONSOR = "https://sut.fanbox.cc/"
 
 
 def ksync_url(vid):
@@ -583,9 +583,6 @@ INDEX_HTML = r"""<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VRChat 動画URL変換</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>&#127916;</text></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 
@@ -604,9 +601,11 @@ INDEX_HTML = r"""<!doctype html>
   --focus:#0b7a6e;
 
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:36px; --s7:56px; --s8:88px;
-  --sans:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;
-  --disp:"Zen Kaku Gothic New","Noto Sans JP","Hiragino Sans",system-ui,sans-serif;
-  --mono:"Roboto Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  /* 見慣れた日本語書体で描く。Webフォントは字形が違って落ち着かないため使わない */
+  --sans:"Yu Gothic UI","Hiragino Sans","Hiragino Kaku Gothic ProN",Meiryo,
+         system-ui,sans-serif;
+  --disp:var(--sans);
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"BIZ UDGothic",monospace;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -653,10 +652,11 @@ h1 .p{display:inline-block}
 h1 .u{color:var(--go)}
 .entry{display:flex;gap:var(--s2);flex-wrap:nowrap}
 #in{flex:1;min-width:0;font:inherit;font-size:1.05rem;padding:var(--s4);
-  border:1.5px solid var(--rule);border-radius:8px;background:var(--raise);
-  color:var(--ink);transition:border-color .15s}
+  border:2.5px solid var(--ink);border-radius:8px;background:var(--raise);
+  color:var(--ink);transition:border-color .15s,box-shadow .15s}
 #in::placeholder{color:var(--ink-2);opacity:.7}
-#in:focus{outline:none;border-color:var(--go);box-shadow:0 0 0 3px color-mix(in srgb,var(--go) 22%,transparent)}
+#in:focus{outline:none;border-color:var(--go);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--go) 25%,transparent)}
 #paste{flex:none;font:inherit;font-weight:700;padding:0 var(--s5);cursor:pointer;
   border:0;border-radius:8px;background:var(--go);color:var(--go-ink);
   transition:filter .15s}
@@ -725,9 +725,8 @@ h1 .u{color:var(--go)}
   display:flex;flex-direction:column;gap:var(--s2)}
 .caseshead{font-size:.8rem;font-weight:700;color:var(--ink-2)}
 .caselist{list-style:none;display:flex;flex-wrap:wrap;gap:var(--s2)}
-.caselist li{font-size:.82rem;padding:2px var(--s3);border-radius:99px;
-  background:color-mix(in srgb,var(--alt) 14%,transparent);color:var(--alt);
-  white-space:nowrap}
+.caselist li{font-size:.82rem;color:var(--ink-2);white-space:nowrap}
+.caselist li:not(:last-child)::after{content:"／";margin-left:var(--s2);opacity:.5}
 .casenote{font-size:.82rem;color:var(--ink-2)}
 .casenote strong{color:var(--ink);font-weight:700}
 
@@ -809,9 +808,12 @@ footer small{display:block;width:100%;font-size:.75rem;opacity:.8}
   <p class="eyebrow" id="asideEyebrow">流れない動画もあります</p>
   <div class="well">
     <div>
-      <h2 id="asideTitle">そのときはアプリを使ってください</h2>
-      <p id="asideWhy">このページの変換は外部のサービスに頼っています。そのサービスが対応できない動画や、国ごとの配信制限がかかっている動画は変換できません。</p>
-      <p><strong>アプリ版</strong>はあなたのパソコンで直接変換するので、それらの動画も流せます。Windows 用・インストール不要です。</p>
+      <h2 id="asideTitle">そんなときは<strong>アプリ版</strong></h2>
+      <p id="asideWhy">このページが作る URL は、外部の変換サービスを通しています。そのサービスが
+      対応できない動画は、この URL では流れません。</p>
+      <p><strong>アプリ版</strong>はあなたのパソコンで直接変換するので、
+      <strong>そうした動画も含めて、すべての動画で流せる URL を作れます。</strong>
+      Windows 用・インストール不要です。</p>
     </div>
     <button class="get" id="get" type="button">アプリを入手</button>
   </div>
@@ -822,7 +824,8 @@ footer small{display:block;width:100%;font-size:.75rem;opacity:.8}
       <li>Bunny Girl</li><li>晴る</li><li>トウキョウ・シャンディ・ランデヴ</li>
     </ul>
     <p class="casenote">これらは<strong>ロシアでの配信が止められている</strong>動画です。変換サービスのサーバーが
-    YouTube からロシアとして扱われるため、取得できません。同じ曲でも、別の投稿者の動画なら流せることがあります。</p>
+    YouTube からロシアとして扱われるため、<strong>このページの URL では流れません</strong>。
+    アプリ版なら流せます。同じ曲でも、別の投稿者の動画ならこのページの URL で流せることがあります。</p>
   </div>
 </section>
 
@@ -935,7 +938,7 @@ function own(why){
   $("chip").textContent=(cur.preflight_ok?"再生できます":"再生の確認がとれません")+" · "+remain(cur.expires_at);
   $("asideEyebrow").textContent="この動画について";
   $("asideTitle").textContent=why;
-  $("asideWhy").textContent="かんたんな変換では流せないため、アプリ側で直接変換した URL を出しています。";
+  $("asideWhy").textContent="外部の変換サービスでは流せない動画なので、このアプリが直接変換した URL を出しています。そのまま使えます。";
   $("get").classList.add("hide");
 }
 
