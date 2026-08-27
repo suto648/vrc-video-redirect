@@ -1,0 +1,23 @@
+# 個人情報が入るので絶対にコミットしない
+test-urls.txt
+*.log
+server.log
+server.err.log
+
+# 作業ファイル
+__pycache__/
+*.pyc
+sweep*.json
+sweep*.log
+cookies.txt
+.venv/
+cache.json
+yt-dlp.exe
+yt-dlp.exe.old
+
+# ビルド成果物。配布は Releases から行うのでリポジトリには入れない
+build/
+dist/
+release/
+*.spec
+*.bak-*
