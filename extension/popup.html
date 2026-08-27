@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>VRChat 動画URL変換</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ground:#e9edec; --raise:#fff; --inset:#dfe5e3;
+  --ink:#101d1a; --ink-2:#5c6b67; --rule:#c9d3d0;
+  --go:#0b7a6e; --go-ink:#fff; --alt:#8a5a10;
+  --ok:#2f6b34; --bad:#a3372a;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ground:#121917; --raise:#1b2523; --inset:#0d1413;
+    --ink:#e7edeb; --ink-2:#93a29e; --rule:#2c3936;
+    --go:#3ec2b0; --go-ink:#08201d; --alt:#e0a94a;
+    --ok:#6fc07a; --bad:#f08573;
+  }
+}
+body{width:360px;background:var(--ground);color:var(--ink);
+  font-family:"Yu Gothic UI","Hiragino Sans","Hiragino Kaku Gothic ProN",Meiryo,
+    system-ui,sans-serif;
+  font-size:14px;line-height:1.6;padding:var(--s4);
+  display:flex;flex-direction:column;gap:var(--s3)}
+:where(button,a,input):focus-visible{outline:2px solid var(--go);outline-offset:2px}
+
+.clip{display:flex;gap:var(--s3);align-items:center;flex-wrap:nowrap}
+.clip img{width:88px;height:50px;object-fit:cover;flex:none;border-radius:6px;
+  background:var(--inset)}
+.clip div{min-width:0}
+.clip b{display:block;font-size:.9rem;font-weight:700;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.clip small{display:block;font-size:.78rem;color:var(--ink-2);overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+
+.pick{display:flex;gap:var(--s1);flex-wrap:nowrap}
+.pick button{flex:1;min-width:0;font:inherit;font-size:.8rem;padding:var(--s2);
+  cursor:pointer;border:1.5px solid var(--rule);background:transparent;
+  color:var(--ink-2);border-radius:6px;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;transition:border-color .15s,color .15s}
+.pick button[aria-pressed="true"]{border-color:var(--go);color:var(--go);
+  font-weight:700;background:color-mix(in srgb,var(--go) 8%,transparent)}
+
+#url{width:100%;font-family:ui-monospace,Consolas,monospace;font-size:.72rem;
+  padding:var(--s2);border:1px solid var(--rule);border-radius:6px;
+  background:var(--inset);color:var(--ink)}
+#copy{width:100%;font:inherit;font-size:.95rem;font-weight:700;padding:var(--s3);
+  cursor:pointer;border:0;border-radius:8px;background:var(--go);color:var(--go-ink);
+  transition:filter .15s}
+#copy:hover{filter:brightness(1.1)}
+#copy:disabled{opacity:.5;cursor:default}
+
+.note{font-size:.8rem;color:var(--ink-2)}
+.note.bad{color:var(--bad)}
+.note.ok{color:var(--ok)}
+.warn{background:var(--inset);border:1px solid var(--rule);border-radius:8px;
+  padding:var(--s3);font-size:.8rem;color:var(--ink-2);display:flex;
+  flex-direction:column;gap:var(--s2)}
+.warn strong{color:var(--ink)}
+.warn a{color:var(--alt);font-weight:700}
+foot{display:flex;gap:var(--s3);flex-wrap:nowrap;font-size:.75rem;
+  border-top:1px solid var(--rule);padding-top:var(--s2);color:var(--ink-2)}
+foot a{color:var(--ink-2);text-decoration:none}
+foot a:hover{color:var(--go)}
+foot .grow{flex:1;min-width:0}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+  <div id="empty" class="note">
+    YouTube の動画ページを開いてから、もう一度押してください。<br>
+    リンクを右クリックしても変換できます。
+  </div>
+
+  <div id="main" class="hide" style="display:flex;flex-direction:column;gap:var(--s3)">
+    <div class="clip">
+      <img id="thumb" alt="">
+      <div><b id="title">読み込み中…</b><small id="sub"></small></div>
+    </div>
+
+    <div class="pick" id="pick">
+      <button data-v="plain" type="button">ふつうのワールド</button>
+      <button data-v="gw" type="button">カラオケワールド</button>
+    </div>
+
+    <input id="url" readonly>
+    <button id="copy" type="button">コピー</button>
+    <p class="note" id="state"></p>
+
+    <div class="warn hide" id="warn">
+      <span><strong>この動画は かんたん変換では流せません。</strong>
+      ロシアでの配信が止められているため、変換サービスが取得できません。</span>
+      <span><a href="https://github.com/suto648/vrc-video-redirect/releases"
+        target="_blank" rel="noopener">アプリ版</a>なら、この動画も流せる URL を作れます。</span>
+    </div>
+  </div>
+
+  <foot>
+    <span class="grow"><a href="https://suto648.github.io/vrc-video-redirect/"
+      target="_blank" rel="noopener">Web 版</a></span>
+    <a href="https://github.com/suto648/vrc-video-redirect/releases"
+      target="_blank" rel="noopener">アプリ版</a>
+    <a href="https://sut.fanbox.cc/" target="_blank" rel="noopener">支援</a>
+  </foot>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

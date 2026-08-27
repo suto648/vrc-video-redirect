@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "VRChat 動画URL変換",
+  "version": "1.0.0",
+  "description": "YouTube のリンクを、VRChat の動画プレイヤーで再生できる形に変換します。",
+  "homepage_url": "https://github.com/suto648/vrc-video-redirect",
+  "permissions": [
+    "contextMenus",
+    "storage",
+    "scripting",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "*://*.youtube.com/*",
+    "*://youtu.be/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "VRChat 用の URL に変換する",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  }
+}
