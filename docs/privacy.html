@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>プライバシーについて — VRChat 動画URL変換</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ground:#e9edec;--raise:#fff;--ink:#101d1a;--ink-2:#5c6b67;--rule:#c9d3d0;--go:#0b7a6e}
+@media (prefers-color-scheme:dark){
+  :root{--ground:#121917;--raise:#1b2523;--ink:#e7edeb;--ink-2:#93a29e;--rule:#2c3936;--go:#3ec2b0}
+}
+body{background:var(--ground);color:var(--ink);line-height:1.8;
+  font-family:"Yu Gothic UI","Hiragino Sans","Hiragino Kaku Gothic ProN",Meiryo,system-ui,sans-serif;
+  font-size:16px}
+.wrap{max-width:42rem;margin:0 auto;padding:2rem 1.5rem 4rem;
+  display:flex;flex-direction:column;gap:1.5rem}
+h1{font-size:1.6rem;font-weight:800;line-height:1.4}
+h2{font-size:1.05rem;font-weight:700;margin-top:.5rem}
+p,li{font-size:.95rem}
+ul{margin-left:1.3rem;display:flex;flex-direction:column;gap:.4rem}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border:1px solid var(--rule);padding:.5rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--raise);font-weight:700}
+.box{background:var(--raise);border:1px solid var(--rule);border-radius:10px;padding:1.2rem}
+.date{font-size:.85rem;color:var(--ink-2)}
+a{color:var(--go)}
+footer{border-top:1px solid var(--rule);padding-top:1rem;font-size:.85rem;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>プライバシーについて</h1>
+<p class="date">VRChat 動画URL変換（ブラウザ拡張機能・Web 版・アプリ版）／ 2026年8月28日</p>
+
+<div class="box">
+  <p><strong>この拡張機能は、利用者の情報を収集しません。</strong>
+  外部に送信するデータもありません。集計や広告の仕組みも入っていません。</p>
+</div>
+
+<h2>この拡張機能がすること</h2>
+<p>YouTube のリンクを、VRChat の動画プレイヤーで再生できる形の URL に組み替えます。
+組み替えはあなたのブラウザの中だけで完結します。作者はサーバーを持っておらず、
+変換のために情報を受け取ることもありません。</p>
+
+<h2>扱う情報と、その行き先</h2>
+<table>
+  <tr><th>情報</th><th>何のために</th><th>どこへ行くか</th></tr>
+  <tr>
+    <td>今開いているタブの URL</td>
+    <td>動画 ID を取り出して URL を組み立てるため</td>
+    <td><strong>どこにも送りません。</strong>ブラウザの中だけで処理します</td>
+  </tr>
+  <tr>
+    <td>「ふつうのワールド／カラオケワールド」の選択</td>
+    <td>次回も同じ設定で使えるようにするため</td>
+    <td><strong>あなたのブラウザの中だけに</strong>保存します</td>
+  </tr>
+  <tr>
+    <td>動画の題名・投稿者・サムネイル</td>
+    <td>貼ったものが合っているか確認できるようにするため</td>
+    <td>YouTube から取得して表示するだけです</td>
+  </tr>
+  <tr>
+    <td>動画の配信対象国</td>
+    <td>その動画が変換で流せるかを事前に判定するため</td>
+    <td>YouTube から取得して判定するだけです</td>
+  </tr>
+</table>
+
+<h2>YouTube への通信について</h2>
+<p>動画の情報を得るために YouTube へ接続します。この際、
+<strong>ログイン情報を送らない設定で接続</strong>しています
+（<code>credentials: "omit"</code>）。あなたの YouTube アカウントと結び付く形では
+通信しません。</p>
+
+<h2>権限を求める理由</h2>
+<table>
+  <tr><th>権限</th><th>理由</th></tr>
+  <tr><td><code>activeTab</code></td>
+      <td>アイコンを押したとき、開いている動画の URL を読むため。押していないときは読みません</td></tr>
+  <tr><td><code>contextMenus</code></td>
+      <td>リンクの右クリックに変換メニューを出すため</td></tr>
+  <tr><td><code>storage</code></td>
+      <td>ワールドの選択を覚えるため。保存先はあなたのブラウザの中だけです</td></tr>
+  <tr><td><code>scripting</code></td>
+      <td>右クリックで変換したとき、結果をクリップボードに入れるため</td></tr>
+  <tr><td><code>*://*.youtube.com/*</code></td>
+      <td>動画の題名と、配信対象国を調べるため</td></tr>
+</table>
+
+<h2>第三者のサービスについて</h2>
+<p>作られる URL は、変換サービス
+<code>ksync.arcanescripts.com</code> を経由する形になっています。
+その URL を<strong>あなたが動画プレイヤーに貼って再生したとき</strong>に、
+そのサービスへの通信が発生します。拡張機能が勝手に接続することはありません。
+このサービスは作者とは無関係の第三者が運営しています。</p>
+
+<h2>変更について</h2>
+<p>内容を変えたときは、このページを更新します。</p>
+
+<footer>
+  作者 <a href="https://github.com/suto648" target="_blank" rel="noopener">suto648</a> ・ 
+  ソース <a href="https://github.com/suto648/vrc-video-redirect" target="_blank" rel="noopener">GitHub</a> ・ 
+  <a href="./">変換ページに戻る</a>
+  <p style="margin-top:.6rem">VRChat 社・YouTube とは関係のない、個人が作った道具です。</p>
+</footer>
+
+</div>
+</body>
+</html>

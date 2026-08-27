@@ -21,3 +21,4 @@ dist/
 release/
 *.spec
 *.bak-*
+vrc-video-url-extension.zip
