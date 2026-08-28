@@ -33,7 +33,7 @@ format 18 は `player_client=android` を指定した時にだけ返ってくる
 
 | | 入手 | 向いている場面 |
 |---|---|---|
-| **拡張機能** | [extension/](extension/)（審査後にストアへ） | YouTube を見ながら使う。**右クリックで変換**でき、流せない動画はアイコンで警告 |
+| **拡張機能** | [Chrome ウェブストア](https://chromewebstore.google.com/detail/cpkkdlgpjkbkhjimbnkeonnadjnlmegm) | YouTube を見ながら使う。**右クリックで変換**でき、流せない動画はアイコンで警告 |
 | **Web 版** | https://suto648.github.io/vrc-video-redirect/ | 入れずに今すぐ使う。URL を渡すだけで人にも勧められる |
 | **アプリ版** | [Releases](https://github.com/suto648/vrc-video-redirect/releases) | **すべての動画を流したい**。ほかの2つで流せない動画も変換できる |
 
@@ -44,13 +44,25 @@ format 18 は `player_client=android` を指定した時にだけ返ってくる
 アプリ版だけができること: 自分のパソコンで直接変換するため、
 外部の変換サービスが対応できない動画も流せます。
 
-### 拡張機能を今すぐ試す
+### 開発版を読み込む
 
-ストア公開前は、次の手順で読み込めます。
+手を入れたものを試すときは、次の手順で読み込めます。
 
 1. Chrome か Edge で `chrome://extensions` を開く
 2. 右上の「デベロッパー モード」を入れる
 3. 「パッケージ化されていない拡張機能を読み込む」で `extension/` を選ぶ
+
+なお Chrome は起動引数 `--load-extension` を塞いでいるため、自動テストは Edge で行っている。
+
+### 画面を直すとき
+
+Web 版とアプリ版の画面は `ui.src.html` 1つから作っている。編集したら次を実行する。
+
+```bash
+python build.py
+```
+
+`docs/index.html`（Web 版）と `server.py` の `INDEX_HTML`（アプリ版）が更新される。
 
 ---
 

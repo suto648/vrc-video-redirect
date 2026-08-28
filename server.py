@@ -165,6 +165,7 @@ KSYNC = "https://ksync.arcanescripts.com/custom/redir-url?videoUrl="
 PROFILE = "https://github.com/suto648"
 REPO = "https://github.com/suto648/vrc-video-redirect"
 SPONSOR = "https://sut.fanbox.cc/"
+STORE = "https://chromewebstore.google.com/detail/cpkkdlgpjkbkhjimbnkeonnadjnlmegm"
 
 
 def ksync_url(vid):
@@ -840,6 +841,7 @@ footer small{display:block;width:100%;font-size:.75rem;opacity:.8}
 
 <footer>
   <span class="grow">作った人 <a href="__CONTACT__" id="contact" target="_blank" rel="noopener">__CONTACTNAME__</a></span>
+  <a href="__STORE__" target="_blank" rel="noopener">Chrome 拡張機能</a>
   <a href="__SOURCE__" target="_blank" rel="noopener">ソース</a>
   <a class="coffee" href="__COFFEE__" target="_blank" rel="noopener">☕ コーヒーをおごる</a>
   <small>VRChat 社・YouTube とは関係のない、個人が作った道具です。動画の権利は各権利者に帰属します。</small>
@@ -1029,7 +1031,7 @@ class Handler(BaseHTTPRequestHandler):
                          "__APPURL__": REPO + "/releases",
                          "__CONTACT__": PROFILE, "__CONTACTNAME__": "GitHub",
                          "__SOURCE__": REPO,
-                         "__COFFEE__": SPONSOR}.items():
+                         "__COFFEE__": SPONSOR, "__STORE__": STORE}.items():
                 html = html.replace(k, v)
             return self._send(200, html.encode(), "text/html; charset=utf-8")
 
