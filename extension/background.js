@@ -64,26 +64,43 @@ function flash(tabId, text) {
 
 // 見ている動画が流せるかどうかをアイコンに出す。
 // これは Web 版ではできない（CORS で配信国が読めないため）。
+//
+// バッジは仕様上アイコンに重なるので、細い記号（✓ など）は小さすぎて潰れる。
+// ラテン2文字にして、さらにアイコン自体の色も変え、
+// バッジを読み取らなくても状態が分かるようにしている。
+const ICON = {
+  none: { 16: "icons/16.png", 32: "icons/32.png", 48: "icons/48.png", 128: "icons/128.png" },
+  ok:   { 16: "icons/ok-16.png", 32: "icons/ok-32.png", 48: "icons/ok-48.png", 128: "icons/ok-128.png" },
+  ng:   { 16: "icons/ng-16.png", 32: "icons/ng-32.png", 48: "icons/ng-48.png", 128: "icons/ng-128.png" },
+};
+
+function show(tabId, state, badge, color, title) {
+  chrome.action.setIcon({ tabId, path: ICON[state] }).catch(() => {});
+  chrome.action.setBadgeText({ tabId, text: badge });
+  if (badge) {
+    chrome.action.setBadgeBackgroundColor({ tabId, color });
+    if (chrome.action.setBadgeTextColor) {
+      chrome.action.setBadgeTextColor({ tabId, color: "#ffffff" });
+    }
+  }
+  chrome.action.setTitle({ tabId, title });
+}
+
 async function updateBadge(tabId, url) {
   const id = pickId(url || "");
   if (!id) {
-    chrome.action.setBadgeText({ tabId, text: "" });
+    show(tabId, "none", "", "#000000", "VRChat 用の URL に変換する");
     return;
   }
-  chrome.action.setBadgeText({ tabId, text: "…" });
-  chrome.action.setBadgeBackgroundColor({ tabId, color: "#6b7472" });
+  // 判定中は何も出さない。一瞬だけ出る印は読めず、迷いのもとになるだけ
+  show(tabId, "none", "", "#000000", "確認しています…");
   const geo = await checkRegion(id);
   if (geo.known && geo.ru === false) {
-    chrome.action.setBadgeText({ tabId, text: "!" });
-    chrome.action.setBadgeBackgroundColor({ tabId, color: "#b83c2c" });
-    chrome.action.setTitle({
-      tabId,
-      title: "この動画は かんたん変換では流せません（アプリ版が必要）",
-    });
+    show(tabId, "ng", "NG", "#a3372a",
+         "この動画は変換では流せません（アプリ版が必要）");
   } else {
-    chrome.action.setBadgeText({ tabId, text: "✓" });
-    chrome.action.setBadgeBackgroundColor({ tabId, color: "#0b7a6e" });
-    chrome.action.setTitle({ tabId, title: "VRChat 用の URL に変換する" });
+    show(tabId, "ok", "OK", "#2f6b34",
+         "この動画は変換で流せます — 押すとコピーします");
   }
 }
 
