@@ -1,8 +1,9 @@
-import { pickId, buildUrl, getMode, setMode, checkRegion, getInfo } from "./shared.js";
+import { pickId, buildUrl, getMode, setMode, checkRegion, getInfo, sendReport, REPORT } from "./shared.js";
 
 const $ = (id) => document.getElementById(id);
 let vid = null;
 let mode = "plain";
+let geo = null;
 
 function markPick() {
   $("pick").querySelectorAll("button").forEach((b) =>
@@ -55,7 +56,7 @@ async function init() {
   }
 
   $("state").textContent = "確認しています…";
-  const geo = await checkRegion(vid);
+  geo = await checkRegion(vid);
   if (geo.known && geo.ru === false) {
     $("warn").classList.remove("hide");
     $("state").className = "note bad";
@@ -63,8 +64,28 @@ async function init() {
   } else {
     $("state").className = "note ok";
     $("state").textContent = "コピーしました。プレイヤーに貼ってください";
+    // NG の時は流れないと分かっているので出さない。受け口が決まるまでも出さない
+    if (REPORT.startsWith("http")) $("report").classList.remove("hide");
   }
 }
+
+$("report").onclick = () => {
+  if (!vid) return;
+  const b = $("report");
+  const sent = sendReport({
+    id: vid,
+    mode,
+    from: "ext",
+    ver: chrome.runtime.getManifest().version,
+    ru: geo && geo.known ? geo.ru : null,
+  });
+  if (!sent) {
+    b.textContent = "報告の受け口はこれから用意します";
+    return;
+  }
+  b.disabled = true;
+  b.textContent = "報告しました。ありがとうございます";
+};
 
 $("copy").onclick = () => copyNow(false);
 $("pick").querySelectorAll("button").forEach((b) => {

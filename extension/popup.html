@@ -61,6 +61,10 @@ body{width:360px;background:var(--ground);color:var(--ink);
   flex-direction:column;gap:var(--s2)}
 .warn strong{color:var(--ink)}
 .warn a{color:var(--alt);font-weight:700}
+.report{align-self:flex-end;font:inherit;font-size:.75rem;color:var(--ink-2);
+  cursor:pointer;background:none;border:0;border-bottom:1px dashed var(--ink-2);padding:0}
+.report:hover{color:var(--bad);border-color:var(--bad)}
+.report:disabled{color:var(--ok);border-color:transparent;cursor:default}
 foot{display:flex;gap:var(--s3);flex-wrap:nowrap;font-size:.75rem;
   border-top:1px solid var(--rule);padding-top:var(--s2);color:var(--ink-2)}
 foot a{color:var(--ink-2);text-decoration:none}
@@ -89,20 +93,18 @@ foot .grow{flex:1;min-width:0}
     <input id="url" readonly>
     <button id="copy" type="button">コピー</button>
     <p class="note" id="state"></p>
+    <button class="report hide" id="report" type="button"
+      title="動画の ID と、選んだワールドの種類だけを作者に送ります">流れなかったら報告</button>
 
     <div class="warn hide" id="warn">
       <span><strong>この動画は かんたん変換では流せません。</strong>
       ロシアでの配信が止められているため、変換サービスが取得できません。</span>
-      <span><a href="https://github.com/suto648/vrc-video-redirect/releases"
-        target="_blank" rel="noopener">アプリ版</a>なら、この動画も流せる URL を作れます。</span>
     </div>
   </div>
 
   <foot>
     <span class="grow"><a href="https://suto648.github.io/vrc-video-redirect/"
       target="_blank" rel="noopener">Web 版</a></span>
-    <a href="https://github.com/suto648/vrc-video-redirect/releases"
-      target="_blank" rel="noopener">アプリ版</a>
     <a href="https://sut.fanbox.cc/" target="_blank" rel="noopener">支援</a>
   </foot>
 

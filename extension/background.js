@@ -97,7 +97,7 @@ async function updateBadge(tabId, url) {
   const geo = await checkRegion(id);
   if (geo.known && geo.ru === false) {
     show(tabId, "ng", "NG", "#a3372a",
-         "この動画は変換では流せません（アプリ版が必要）");
+         "この動画は変換では流せません");
   } else {
     show(tabId, "ok", "OK", "#2f6b34",
          "この動画は変換で流せます — 押すとコピーします");

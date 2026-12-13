@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "VRChat 動画URL変換",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "YouTube のリンクを、VRChat の動画プレイヤーで再生できる形に変換します。",
   "homepage_url": "https://github.com/suto648/vrc-video-redirect",
   "permissions": [

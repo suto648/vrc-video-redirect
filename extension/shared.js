@@ -29,6 +29,23 @@ export function buildUrl(id, mode) {
   return mode === "gw" ? GATEWAY + base : base;
 }
 
+// 「流れなかったら報告」の受け口。Web 版（build.py の REPORT）と同じ値を入れる。
+// 決まるまで空にしておき、押されても送らない。
+export const REPORT = "";
+
+// 押された時だけ送る。送る物＝動画の ID・ワールドの種類・拡張機能の版・配信国の確認の結果。
+// 権限を増やさないため、CORS の要らない送り方（sendBeacon、だめなら no-cors）にする。
+export function sendReport(data) {
+  if (!REPORT.startsWith("http")) return false;
+  const body = JSON.stringify(data);
+  let sent = false;
+  try {
+    sent = navigator.sendBeacon(REPORT, body);
+  } catch (e) {}
+  if (!sent) fetch(REPORT, { method: "POST", mode: "no-cors", body }).catch(() => {});
+  return true;
+}
+
 export async function getMode() {
   const { mode } = await chrome.storage.local.get("mode");
   return mode || "plain";
