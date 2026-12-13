@@ -63,7 +63,11 @@ body{background:var(--ground);color:var(--ink);font-family:var(--sans);
   border:1px solid var(--rule);border-radius:99px;background:transparent;
   color:var(--ink-2);white-space:nowrap;transition:border-color .15s,color .15s}
 #theme:hover{border-color:var(--go);color:var(--go)}
-@media (max-width:560px){.top span{display:none}}
+.toext{flex:none;font-size:.75rem;font-weight:700;padding:3px var(--s3);border-radius:99px;
+  border:1.5px solid var(--go);color:var(--go);text-decoration:none;white-space:nowrap;
+  transition:background .15s,color .15s}
+.toext:hover{background:var(--go);color:var(--go-ink)}
+@media (max-width:560px){.top span{display:none}.top b{flex:1}}
 
 /* ── ① 頼む ── */
 .ask{display:flex;flex-direction:column;gap:var(--s4)}
@@ -127,40 +131,70 @@ h1 .u{color:var(--go)}
 .chip.on{display:inline-block}
 .chip.good{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
 .chip.warn{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.after{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4);
+  margin-top:calc(var(--s2) * -1)}
+/* 報告は控えめに置く。主動作（コピー）と競わせない */
+.report{margin-left:auto;font:inherit;font-size:.8rem;color:var(--ink-2);cursor:pointer;
+  background:none;border:0;border-bottom:1px dashed var(--ink-2);padding:0;
+  transition:color .15s,border-color .15s}
+.report:hover{color:var(--bad);border-color:var(--bad)}
+.report:disabled{color:var(--ok);border-color:transparent;cursor:default}
 
-/* ── ③ 別の手段。文脈なので沈める（浮かせない） ── */
-.aside{display:flex;flex-direction:column;gap:var(--s4)}
-.well{background:var(--inset);border:1px solid var(--rule);border-radius:10px;
-  padding:var(--s5);display:grid;grid-template-columns:1fr auto;gap:var(--s5);
-  align-items:center}
-@media (max-width:620px){.well{grid-template-columns:1fr}}
-.well h2{font-family:var(--disp);font-weight:700;font-size:1.05rem;margin-bottom:var(--s2)}
-.well p{font-size:.87rem;color:var(--ink-2)}
-.well p+p{margin-top:var(--s2)}
-.well strong{color:var(--ink);font-weight:700}
-.get{font:inherit;font-weight:700;padding:var(--s3) var(--s5);cursor:pointer;
-  border:1.5px solid var(--alt);border-radius:6px;background:transparent;
+/* ── ③ 流れないときは ── */
+.help{display:flex;flex-direction:column;gap:var(--s4)}
+.help h2{font-family:var(--disp);font-weight:700;font-size:1.25rem}
+.checks{list-style:none;display:flex;flex-direction:column;gap:var(--s3);counter-reset:c}
+.checks li{display:grid;grid-template-columns:auto 1fr;column-gap:var(--s3);
+  counter-increment:c}
+.checks li::before{content:counter(c);grid-row:span 2;width:1.6rem;height:1.6rem;
+  margin-top:.1rem;border-radius:99px;border:1.5px solid var(--rule);display:grid;
+  place-items:center;font-size:.78rem;font-weight:700;color:var(--ink-2)}
+.checks b{font-weight:700}
+.checks span{font-size:.85rem;color:var(--ink-2)}
+.waysHead{font-size:.8rem;font-weight:700;letter-spacing:.08em;color:var(--ink-2);
+  margin-top:var(--s3)}
+
+/* 拡張機能を主役に（浮かせる）、アプリ版は脇に（沈める） */
+.ways{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:var(--s4);
+  align-items:stretch}
+@media (max-width:720px){.ways{grid-template-columns:1fr}}
+.way{border-radius:10px;padding:var(--s5);display:flex;flex-direction:column;gap:var(--s3)}
+.way h3{font-family:var(--disp);font-weight:700;font-size:1.15rem;line-height:1.4}
+.way p{font-size:.87rem;color:var(--ink-2)}
+.way .lead{font-size:1rem;font-weight:700;color:var(--ink)}
+.way small{font-size:.78rem;color:var(--ink-2)}
+.ext{background:var(--raise);border:1.5px solid var(--go);
+  box-shadow:0 1px 1px rgba(16,29,26,.04),0 14px 34px -20px rgba(16,29,26,.45)}
+.app{background:var(--inset);border:1px solid var(--rule)}
+.tag{align-self:flex-start;font-size:.72rem;font-weight:700;padding:1px var(--s3);
+  border-radius:99px;background:var(--go);color:var(--go-ink)}
+.badges{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5)}
+.badges span{display:inline-flex;align-items:center;gap:var(--s3);font-size:.87rem;
+  white-space:nowrap}
+/* ツールバーのアイコンとバッジの見え方を、そのまま小さく再現する */
+.ico{position:relative;width:30px;height:30px;flex:none}
+.ico img{width:30px;height:30px;display:block}
+.ico i{position:absolute;right:-7px;bottom:-5px;font:700 9px/1 system-ui,sans-serif;
+  color:#fff;padding:2px 3px;border-radius:3px}
+.ico.ok i{background:#2f6b34}
+.ico.ng i{background:#a3372a}
+.steps{display:flex;flex-direction:column;gap:var(--s2);padding:var(--s3) var(--s4);
+  background:var(--inset);border-radius:8px}
+.steps>b{font-size:.78rem;color:var(--ink-2)}
+.steps ol{list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:var(--s1)}
+.steps li{display:flex;gap:var(--s2);font-size:.85rem}
+.steps li::before{counter-increment:s;content:counter(s) ".";flex:none;font-weight:700;
+  color:var(--go)}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4);
+  margin-top:auto}
+.add{font-weight:700;padding:var(--s3) var(--s5);border-radius:8px;background:var(--go);
+  color:var(--go-ink);text-decoration:none;white-space:nowrap;transition:filter .15s}
+.add:hover{filter:brightness(1.1)}
+.get{align-self:flex-start;font:inherit;font-weight:700;padding:var(--s3) var(--s5);
+  cursor:pointer;border:1.5px solid var(--alt);border-radius:6px;background:transparent;
   color:var(--alt);white-space:nowrap;transition:background .15s,color .15s}
-.get:hover{background:var(--alt);color:var(--ground)}
-
-.cases{padding:var(--s4) var(--s5);border:1px dashed var(--rule);border-radius:10px;
-  display:flex;flex-direction:column;gap:var(--s2)}
-.caseshead{font-size:.8rem;font-weight:700;color:var(--ink-2)}
-.caselist{list-style:none;display:flex;flex-wrap:wrap;gap:var(--s2)}
-.caselist li{font-size:.82rem;color:var(--ink-2);white-space:nowrap}
-.caselist li:not(:last-child)::after{content:"／";margin-left:var(--s2);opacity:.5}
-.casenote{font-size:.82rem;color:var(--ink-2)}
-.casenote strong{color:var(--ink);font-weight:700}
-
-/* ── ④ 困ったとき ── */
-details summary{cursor:pointer;font-size:.87rem;font-weight:500;color:var(--ink-2);
-  list-style:none}
-details summary::-webkit-details-marker{display:none}
-details summary::before{content:"▸ ";color:var(--go)}
-details[open] summary::before{content:"▾ "}
-details ul{margin:var(--s3) 0 0 1.2rem;display:flex;flex-direction:column;gap:var(--s2)}
-details li{font-size:.85rem;color:var(--ink-2)}
-details strong{color:var(--ink)}
+.get:not(:disabled):hover{background:var(--alt);color:var(--ground)}
+.get:disabled{cursor:default;border-color:var(--rule);color:var(--ink-2)}
 
 /* ── 足元 ── */
 footer{border-top:1px solid var(--rule);padding-top:var(--s4);
@@ -168,7 +202,9 @@ footer{border-top:1px solid var(--rule);padding-top:var(--s4);
   font-size:.8rem;color:var(--ink-2)}
 footer a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--rule)}
 footer a:hover{color:var(--go);border-color:var(--go)}
-footer .grow{flex:1;min-width:0}
+/* 「作った人 GitHub」は1行のまま。入りきらない幅では、右のリンクが次の行へ回る */
+footer .grow{flex:1 1 auto;white-space:nowrap}
+@media (max-width:560px){footer .grow{flex-basis:100%}}
 footer .coffee{border:1.5px solid var(--alt);color:var(--alt);border-radius:99px;
   padding:3px var(--s3);text-decoration:none;font-weight:700;white-space:nowrap}
 footer .coffee:hover{background:var(--alt);color:var(--ground)}
@@ -191,6 +227,7 @@ footer small{display:block;width:100%;font-size:.75rem;opacity:.8}
 <div class="top">
   <b>VRChat 動画URL変換</b>
   <span>YouTube のリンクを、動画プレイヤーで再生できる形に変えます</span>
+  <a class="toext" id="toExt" href="#ways">拡張機能版</a>
   <button id="theme" type="button" title="明るさを切り替える"></button>
 </div>
 
@@ -222,43 +259,58 @@ footer small{display:block;width:100%;font-size:.75rem;opacity:.8}
       <input id="url" readonly>
       <button id="copy" type="button">コピー</button>
     </div>
-    <span class="chip" id="chip"></span>
-  </div>
-</section>
-
-<section class="aside" id="aside">
-  <p class="eyebrow" id="asideEyebrow">流れない動画もあります</p>
-  <div class="well">
-    <div>
-      <h2 id="asideTitle">そんなときは<strong>アプリ版</strong></h2>
-      <p id="asideWhy">このページが作る URL は、外部の変換サービスを通しています。そのサービスが
-      対応できない動画は、この URL では流れません。</p>
-      <p><strong>アプリ版</strong>はあなたのパソコンで直接変換するので、
-      <strong>そうした動画も含めて、すべての動画で流せる URL を作れます。</strong>
-      Windows 用・インストール不要です。</p>
+    <!-- 報告の受け口(REPORT)が決まるまで隠す。入れると下のスクリプトが出す -->
+    <div class="after hide" id="after">
+      <button class="report" id="report" type="button"
+        title="動画の ID と、選んだワールドの種類だけを作者に送ります">流れなかったら報告</button>
     </div>
-    <button class="get" id="get" type="button">アプリを入手</button>
-  </div>
-  <div class="cases" id="cases">
-    <p class="caseshead">流れないことが多い曲の例</p>
-    <ul class="caselist">
-      <li>ウタカタララバイ</li><li>新時代</li><li>Tot Musica</li>
-      <li>Bunny Girl</li><li>晴る</li><li>トウキョウ・シャンディ・ランデヴ</li>
-    </ul>
-    <p class="casenote">これらは<strong>ロシアでの配信が止められている</strong>動画です。変換サービスのサーバーが
-    YouTube からロシアとして扱われるため、<strong>このページの URL では流れません</strong>。
-    アプリ版なら流せます。同じ曲でも、別の投稿者の動画ならこのページの URL で流せることがあります。</p>
   </div>
 </section>
 
-<details>
-  <summary>うまく流れないときは</summary>
-  <ul>
-    <li>プレイヤーを <strong>Video モード</strong>にしてください（Stream ではありません）。それでも出ないときは Resync を数回押します。</li>
-    <li>カラオケワールドでは切り替えを <strong>カラオケワールド</strong> にしてください。付ける前置きが変わります。</li>
-    <li>画質は 360p になります。VRChat の動画プレイヤーで音を出すには、この形式しか使えません。</li>
-  </ul>
-</details>
+<section class="help" id="help">
+  <h2>流れないときは</h2>
+  <ol class="checks">
+    <li><b>プレイヤーが Stream になっていませんか</b>
+      <span>Video に切り替えてください。</span></li>
+    <li id="ruItem"><b>ロシアで配信が止められている動画は流れません</b>
+      <span>変換サービスのサーバーが、YouTube からロシアとして扱われるためです（新時代・ウタカタララバイ・Tot Musica など）。この Web 版では、貼る前に見分けられません。</span></li>
+  </ol>
+
+  <p class="waysHead" id="waysHead">そんなときは</p>
+  <div class="ways" id="ways">
+    <article class="way ext">
+      <span class="tag">おすすめ</span>
+      <h3>ブラウザ拡張機能</h3>
+      <p class="lead">流せない動画の多くが、貼る前に分かります</p>
+      <div class="badges">
+        <span><span class="ico ok"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAFBElEQVR4nO2abWiVZRjH/9d1P+fsnM0220tBzrQQCanJcCn1RT9VYGZ+mAgKUUShMjJRROwFKftUodm0MNisYdA+VHOCBkJvJK3GaIS9jV6wvgQ11zbPznme+77iut1x6w3O2U5n51B/eNjzcrjv3/Vyv+y5HsI0tba2mu7ubqvnTdtWrGLDW0SwBpAbIUgCIBRHAkIKoG+J8K6zrmvwSP/Hf2bEdKDsg2XbmpfEg9gBEdlgAo456yBOtMniigBiAhuGjVxIRG9monDf+SMDQ9ON8AZkbzRtbV7HseA4x8zVdiKCQCwJMahonv+jBCIkjkDGJAK40A67MLpv8OjAySwzZU+Wb12xlitMr1iBsy4iogAlJBGJ2HBAhuDS9u7PjvafUnbSbGtqW7mYSAYIqHbOeYtRghKIZWYW4DcRah483Pe9poeQs88GcVPjrLOlCq9SNmVUVmX27M3bb21xJOcgYMAf5SAHgmOh29iKu9/ETKDjBWUigYgyK7um0GoduCQ0NzPNDKSsyqzsTIIlzjm9KJf0gbIqs7IziCqKvkgVQqKGUEX5eP0f9L8B/5kIkI485vI0gECInMV4ahyGTXkZQERIh2ksumYh7mq5A7+M/grWDW6Blh1GEbzvxKEiVoFDDz+PHevbMHJpBNZZmAKkVHFSiAiRjaCLz45723Dwoed8FC6lUwhMUDwDFEQHYr6HetoY48/V8+tWrcVruzqwoO46XBy7OCsjgvxyOYMwyuTVgXo6lUn5AazSQazRuGXxzXh9Txd2vbIH73/+AWqvqvWpJnnuKYNc4cMoxA3XLvJe86t4jh0QsR/ECxsapzo1gY9EQ009Oh49hv0nnsarZ7tQU1XjDVZDCmqANjo2MYYNt6/Hg3c+gEJII+HEeefs3/IEljYuxVMnDvjrZDyZsxGcz2yiUdCGQ3v5b77HXzon9qHUaGxeswlduzvRWL8AmSiT8zSb1+gRiJ9JnNPXNrmGWUHkMhD9vWNkMu0bahqQiCfyGgc5G6CNVsaTPn+DAi2mIuoSQWAMTve/g72dj/mptaqiMucUyskAbUw98+H5jzARpuFEwDmG2KeejVBfXYdNqzdOtemcn1b1eXvvSzj41gu+j6pEpX+Wq2j59pac4qUpkMpMIJ2ZQD7yC1YmhWXX34Szz5zx93Qa1UiOpkaxt/Nx9PadQu28Wh+Nf2UanZ5CGt58DagMU5hfNd9f64BV+K9+/Bo7j+3GFxe+RH11vTdqJsprEPu8zPPfTyFBZO2VrYROn6f7z2Df8ScxNjHuF7CZwquK8vpQo6de15w/3NOOQz3tSMYTmJeomhV8UQzQvObJ1fiRl3fi7XMnvdf1vnVX3pKXsAEifiv9w88X8M1PQ6irrisIeHFTSOd6NoglqwoKryraK3Q/RWqhpMBilLkYZS5GmYshkp6jCtjs5De5kmYhDPkXTpLz/njuJXDK7NkheE8LZ0JlVOAgEWVWdjbEHTa0EaGMChwgUmZl54H2Tz6Fk54gEbCWMlHiEpFIWZVZ2TWFSNjsijJ2hA0bLWWiRCVaZjVslFWZlZ1bN7by4It93yFym8kQMbMpxUiIFrqZjTIqqzIrO2uVXiveWvm26fAeEIaDZMxvMXw0dA8wZ9SQbEZ4JsKwMmar9MruF7KsEfoNQiaKVrrQvQGmMIgHhgKamy8lCNC+lUFZlEnZpn8nMfmzKZXj5za/AwWuusdlId2BAAAAAElFTkSuQmCC"><i>OK</i></span>流せます</span>
+        <span><span class="ico ng"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAE6klEQVR4nO2ae4hUVRzHv79zzjg7u9NuuiuBjzTZ8JEIhrn5l/4lpT2IWoNKzSD6I6GoDKOwgh7QgwKlkEjbjAQ3Clo1qH92S/GRZEmYiplR9F+uuqs7j3POL37nzq6rSdxZp9m54Jc9zMydued+fq9z7p5zCcO0rb1dL+vsdPL+47aZbUaph9jzIgDTGMgwQKiCCGACBgCcIEXd1vtPVuz7Zd+ljKXfXgz/wa2zWrNErzLzPWOUShWZ4TyDq0E+TAKmFSFFhIL3RSL6op/5+Uf3Hj4+3IhgwLZ26GWdcJvmTb+z3piOtFZj+60DMzsQKaqS5y8Vyx+zJyKdNRp553vPW7vykQNHuwaZadCazfNnLG3QZrtlhvXeEpFBDYmZrVHKGCKcc/aOVfuP7BB2krzeMn/OVKPsQYAarffBYtSgmNkZpRTAZ603c5fvP3RS0oMB+1ZG6ybrvatVeJGwCaOwCnMo9o5bZs8zyu9hQElDAkSAl2a9WqCI/Kq0VsYzV3ugGbGEVZiFXRFhoRQuEY3KSDMSCWvEjIWKGa3WB+cnIn1KUsIs7EoR0onJnWESZmGXwk2sOGFpc1ldNSC2iEAyiSYyAkRgZ1E81w9SOlkGEBFcPo9rJk/B1MVLkev9O0SiUtOOwv8tAfUOekwdFr25AXMffwr5s2fgnatINKqaQuw9bl79NBa9sT5EwQ6chzKmegZI2MVrIQXCaxlNR+exc5i25G7c9uFWZCdMRO507xUZEf9MyeVCHq5QLOsCkafPhQIOn7WGtxYtN83Bko7P8O1zT+LPXd2oG9ccIiT3BxU3IBRisYjGKTcgO2GS/GMRvwiJ4PN5ZCdfP3RIPC6RyLSMx+KNW7D3tXU4/OlHSDc2RVESQypqgNIo9p9C6133YvbDj8Xu/D/71DqAiiMWvPAKxt44HXtffyl8NplMbCPi14B4slgMHbtiIbyW1fjfQFSa2CQaM+5fjts3bUV24iS4QiEavWKorOqR1BGQwRb/xCgNcblRkwQ0yvvM+Otg6jKhDi4crZABAm8y9VDahFYRsTiEQdrg5Dc7sWvds2FoTdU3xE6hWCTSmXjmrz3fweVzUe7Gva8ppV6meTymtz9wUZ9UmpF/2rgeP2x4GyZTVxZ86H5L26xY45ZcyOYGYHO5KOwxh7vBCWvczNm4b0dPOOadDVEs9PVh94trcOKrLtSNHTcUkXJUdgql6rOl7KSyDEg3XRv141yA7z12BD1rn8Cpo4eRaW4Jc8NIVF4Ry2iCMopXDGAVPM42upWQ4fPk1zux++W1YXITz48UXlSd5cNSoUo0Dr7/Ln58750omg3ZK4KvjgGS00rDFXLoXrMav3Z9Hm4bQr67oVXy2jVAaken0+j743ecPn4Mdc0tFQEflRRKNaQqCi+q3hL6CIbIOLq6KjHaUolZ0b2MhF15Rj6JRlBYZkdeltePmygO5U2xoysvzMIuy+s9snHGCdrgYGaOmNGjmNXmvPNWJWiDQxGRMAu7Wvn9zwcc48sGo5VsZaLGxcxWWIVZ2GV/gADzzIBzZ4xSOmxu16g42mbVwirMwq4629vViv2Hfst7/6CR3e3IiJqLBEcb3VoYhVWYhT3xjxoo+aG8kW17+aIPPD/n/TZNKNYbrVOjVN0EQK4tDMIiTMIWwcvjEbjwsMegkvi4zT9UwsANu4mGzAAAAABJRU5ErkJggg=="><i>NG</i></span>変換では流せません</span>
+      </div>
+      <p>YouTube で動画を開くと、右上のアイコンに出ます。アイコンを押すだけで URL がコピーされるので、このページを開く手間もなくなります。</p>
+      <div class="steps">
+        <b>はじめて使うとき</b>
+        <ol>
+          <li>下のボタンから Chrome ウェブストアを開き、「Chrome に追加」を押す</li>
+          <li>右上のパズルの形のボタンを押し、この拡張機能のピンを押して並べておく</li>
+          <li>YouTube で動画を開き、アイコンを押す</li>
+        </ol>
+      </div>
+      <div class="foot">
+        <a class="add" href="__STORE__" target="_blank" rel="noopener">Chrome ウェブストアを開く</a>
+        <small>パソコンの Chrome 用・無料</small>
+      </div>
+    </article>
+    <article class="way app">
+      <h3>アプリ版</h3>
+      <p class="lead">拡張機能で NG が出る動画も、流せる URL を作れます</p>
+      <p>変換サービスを通さず、あなたのパソコンで直接変換するからです。この変換はブラウザの中ではできないので、アプリでしか使えません。</p>
+      <!-- 2026-12-13 作者が試し終えるまで押せなくしておく。戻す時は disabled を外し、
+           文言を「アプリを入手」・下の small を「Windows 用・インストール不要」に戻す -->
+      <small>Windows 用・いま公開の準備をしています</small>
+      <div class="foot"><button class="get" id="get" type="button" disabled>準備中</button></div>
+    </article>
+  </div>
+</section>
 
 <footer>
   <span class="grow">作った人 <a href="__CONTACT__" id="contact" target="_blank" rel="noopener">__CONTACTNAME__</a></span>
@@ -272,8 +324,7 @@ footer small{display:block;width:100%;font-size:.75rem;opacity:.8}
 <div id="toast"></div>
 
 <script>
-const GW="__GATEWAY__", KS="__KSYNC__", APP="__APPURL__";
-const SERVER=(typeof __SERVER__!=="undefined")?__SERVER__:false;
+const GW="__GATEWAY__", KS="__KSYNC__", APP="__APPURL__", REPORT="__REPORT__";
 const $=id=>document.getElementById(id);
 let cur=null, seq=0, kMode=localStorage.getItem("kmode")||"plain";
 
@@ -313,7 +364,7 @@ async function run(raw){
     return; }
   const my=++seq; $("bar").classList.add("on");
   try{
-    const j = SERVER ? await viaServer(id) : await viaOembed(id);
+    const j = await viaOembed(id);
     if(my!==seq) return;
     if(!j){ stop("動画の情報を取れませんでした。非公開や削除済みかもしれません。"); return; }
     cur=j; $("bar").classList.remove("on");
@@ -329,40 +380,28 @@ async function viaOembed(id){
   if(!r.ok) return null;
   const j=await r.json();
   return {id,title:j.title,uploader:j.author_name,
-          thumbnail:"https://i.ytimg.com/vi/"+id+"/mqdefault.jpg",duration:0,static:true};
-}
-async function viaServer(id){
-  const j=await (await fetch("/api/resolve?v="+id)).json();
-  if(!j.ok) throw new Error(j.error||"変換できませんでした");
-  return j;
+          thumbnail:"https://i.ytimg.com/vi/"+id+"/mqdefault.jpg",duration:0};
 }
 
 function paint(){
+  const r=$("report"); r.disabled=false; r.textContent="流れなかったら報告";
   $("url").value=build(cur.id);
   $("pick").querySelectorAll("button").forEach(b=>
     b.setAttribute("aria-pressed", String(b.dataset.v===kMode)));
-  $("chip").className="chip";
-  if(!cur.static) verify();
 }
-async function verify(){
-  if(cur.geo && cur.geo.known && cur.geo.ru===false){ own("配信対象の国から外れている動画です"); return; }
-  try{
-    const k=await (await fetch("/api/ksync?v="+cur.id)).json();
-    if(k.ok){ $("chip").className="chip good on"; $("chip").textContent="この方法で流せます"; }
-    else own("外部サービスが変換できなかった動画です");
-  }catch(e){}
-}
-function own(why){
-  $("eyebrow").textContent="このパソコンで変換しました";
-  $("pickrow").classList.add("hide");
-  $("url").value=cur.direct_url||"";
-  $("chip").className="chip good on";
-  $("chip").textContent=(cur.preflight_ok?"再生できます":"再生の確認がとれません")+" · "+remain(cur.expires_at);
-  $("asideEyebrow").textContent="この動画について";
-  $("asideTitle").textContent=why;
-  $("asideWhy").textContent="外部の変換サービスでは流せない動画なので、このアプリが直接変換した URL を出しています。そのまま使えます。";
-  $("get").classList.add("hide");
-}
+
+/* 「流れなかった」の報告。押した時だけ、動画の ID・ワールドの種類・どこから押したかを送る。
+   名前や IP は受け口の側で受け取らない作りにする。受け口が決まるまでは送らない */
+if(REPORT.startsWith("http")) $("after").classList.remove("hide");
+$("report").onclick=()=>{
+  if(!cur) return;
+  if(!REPORT.startsWith("http")){ toast("報告の受け口はこれから用意します"); return; }
+  const body=JSON.stringify({id:cur.id, mode:kMode, from:"web"});
+  let sent=false;
+  try{ sent=navigator.sendBeacon(REPORT, body); }catch(e){}
+  if(!sent) fetch(REPORT,{method:"POST",mode:"no-cors",body}).catch(()=>{});
+  const r=$("report"); r.disabled=true; r.textContent="報告しました。ありがとうございます";
+};
 
 /* 明暗の切替。初回は OS の設定に従い、押した後はその選択を覚える */
 const T=$("theme");

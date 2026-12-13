@@ -22,3 +22,6 @@ release/
 *.spec
 *.bak-*
 vrc-video-url-extension.zip
+
+# 改修の台帳(今・経緯)と調べの道具。公開しない
+_work/
