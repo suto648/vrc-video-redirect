@@ -262,7 +262,7 @@ footer small{display:block;width:100%;font-size:.75rem;opacity:.8}
     <!-- 報告の受け口(REPORT)が決まるまで隠す。入れると下のスクリプトが出す -->
     <div class="after hide" id="after">
       <button class="report" id="report" type="button"
-        title="動画の ID と、選んだワールドの種類だけを作者に送ります">流れなかったら報告</button>
+        title="この動画の YouTube の URL だけを作者に送ります">流れなかったら報告</button>
     </div>
   </div>
 </section>
@@ -390,16 +390,16 @@ function paint(){
     b.setAttribute("aria-pressed", String(b.dataset.v===kMode)));
 }
 
-/* 「流れなかった」の報告。押した時だけ、動画の ID・ワールドの種類・どこから押したかを送る。
-   名前や IP は受け口の側で受け取らない作りにする。受け口が決まるまでは送らない */
+/* 「流れなかった」の報告。押した時だけ、その動画の YouTube の URL を1つ送る(Google フォーム)。
+   押した人の情報は送らない。ページは移らず、裏で送るだけ。受け口が空ならボタンごと隠す */
 if(REPORT.startsWith("http")) $("after").classList.remove("hide");
 $("report").onclick=()=>{
   if(!cur) return;
   if(!REPORT.startsWith("http")){ toast("報告の受け口はこれから用意します"); return; }
-  const body=JSON.stringify({id:cur.id, mode:kMode, from:"web"});
+  const to=REPORT+encodeURIComponent("https://www.youtube.com/watch?v="+cur.id);
   let sent=false;
-  try{ sent=navigator.sendBeacon(REPORT, body); }catch(e){}
-  if(!sent) fetch(REPORT,{method:"POST",mode:"no-cors",body}).catch(()=>{});
+  try{ sent=navigator.sendBeacon(to); }catch(e){}
+  if(!sent) fetch(to,{method:"POST",mode:"no-cors"}).catch(()=>{});
   const r=$("report"); r.disabled=true; r.textContent="報告しました。ありがとうございます";
 };
 

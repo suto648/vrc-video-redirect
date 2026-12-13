@@ -30,19 +30,22 @@ export function buildUrl(id, mode) {
 }
 
 // 「流れなかったら報告」の受け口。Web 版（build.py の REPORT）と同じ値を入れる。
-// 決まるまで空にしておき、押されても送らない。
-export const REPORT = "";
+// Google フォーム。末尾に YouTube の URL を足して POST すると回答が1件増える。
+// 空にするとボタンは出ない。
+export const REPORT =
+  "https://docs.google.com/forms/d/e/1FAIpQLSe1BtI1IWm3UAswLJ8BhBaIAMTPQczIflzlIMbgvkvom36XLg" +
+  "/formResponse?entry.1279008951=";
 
-// 押された時だけ送る。送る物＝動画の ID・ワールドの種類・拡張機能の版・配信国の確認の結果。
+// 押された時だけ送る。送る物＝その動画の YouTube の URL だけ。押した人の情報は送らない。
 // 権限を増やさないため、CORS の要らない送り方（sendBeacon、だめなら no-cors）にする。
-export function sendReport(data) {
+export function sendReport(id) {
   if (!REPORT.startsWith("http")) return false;
-  const body = JSON.stringify(data);
+  const to = REPORT + encodeURIComponent("https://www.youtube.com/watch?v=" + id);
   let sent = false;
   try {
-    sent = navigator.sendBeacon(REPORT, body);
+    sent = navigator.sendBeacon(to);
   } catch (e) {}
-  if (!sent) fetch(REPORT, { method: "POST", mode: "no-cors", body }).catch(() => {});
+  if (!sent) fetch(to, { method: "POST", mode: "no-cors" }).catch(() => {});
   return true;
 }
 

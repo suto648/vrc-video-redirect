@@ -32,17 +32,20 @@ footer{border-top:1px solid var(--rule);padding-top:1rem;font-size:.85rem;color:
 <div class="wrap">
 
 <h1>プライバシーについて</h1>
-<p class="date">VRChat 動画URL変換（ブラウザ拡張機能・Web 版・アプリ版）／ 2026年8月28日</p>
+<p class="date">VRChat 動画URL変換（ブラウザ拡張機能・Web 版・アプリ版）／ 2026年12月13日 改定</p>
 
 <div class="box">
   <p><strong>この拡張機能は、利用者の情報を収集しません。</strong>
-  外部に送信するデータもありません。集計や広告の仕組みも入っていません。</p>
+  集計や広告の仕組みも入っていません。
+  外へ送るのは、あなたが「流れなかったら報告」を押したときの、その動画の YouTube の URL だけです。</p>
 </div>
 
 <h2>この拡張機能がすること</h2>
 <p>YouTube のリンクを、VRChat の動画プレイヤーで再生できる形の URL に組み替えます。
 組み替えはあなたのブラウザの中だけで完結します。作者はサーバーを持っておらず、
 変換のために情報を受け取ることもありません。</p>
+<p>作った URL が流れなかったときに「流れなかったら報告」を押すと、その動画の
+YouTube の URL が作者に届きます（下の表）。押さない限り、何も送られません。</p>
 
 <h2>扱う情報と、その行き先</h2>
 <table>
@@ -66,6 +69,12 @@ footer{border-top:1px solid var(--rule);padding-top:1rem;font-size:.85rem;color:
     <td>動画の配信対象国</td>
     <td>その動画が変換で流せるかを事前に判定するため</td>
     <td>YouTube から取得して判定するだけです</td>
+  </tr>
+  <tr>
+    <td>「流れなかったら報告」を押した動画の YouTube の URL</td>
+    <td>流れない動画を作者が調べ、直すため</td>
+    <td><strong>押したときだけ</strong>、作者の Google フォームに送ります。
+      名前・メールアドレス・IP アドレスなど、押した人の情報は作者に届きません</td>
   </tr>
 </table>
 
@@ -96,6 +105,8 @@ footer{border-top:1px solid var(--rule);padding-top:1rem;font-size:.85rem;color:
 その URL を<strong>あなたが動画プレイヤーに貼って再生したとき</strong>に、
 そのサービスへの通信が発生します。拡張機能が勝手に接続することはありません。
 このサービスは作者とは無関係の第三者が運営しています。</p>
+<p>報告の受け取りには Google フォームを使っています。報告を送る通信は Google が受け取るため、
+Google の<a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener">プライバシーポリシー</a>に従って扱われます。</p>
 
 <h2>変更について</h2>
 <p>内容を変えたときは、このページを更新します。</p>

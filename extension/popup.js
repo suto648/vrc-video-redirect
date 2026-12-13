@@ -72,13 +72,7 @@ async function init() {
 $("report").onclick = () => {
   if (!vid) return;
   const b = $("report");
-  const sent = sendReport({
-    id: vid,
-    mode,
-    from: "ext",
-    ver: chrome.runtime.getManifest().version,
-    ru: geo && geo.known ? geo.ru : null,
-  });
+  const sent = sendReport(vid);
   if (!sent) {
     b.textContent = "報告の受け口はこれから用意します";
     return;
