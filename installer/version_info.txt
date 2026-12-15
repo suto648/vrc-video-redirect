@@ -1,0 +1,29 @@
+# UTF-8
+# PyInstaller が exe に埋め込む版の情報。タスクマネージャーやファイルのプロパティに出る。
+VSVersionInfo(
+  ffi=FixedFileInfo(
+    filevers=(2, 0, 0, 0),
+    prodvers=(2, 0, 0, 0),
+    mask=0x3f,
+    flags=0x0,
+    OS=0x40004,
+    fileType=0x1,
+    subtype=0x0,
+    date=(0, 0)
+  ),
+  kids=[
+    StringFileInfo([
+      StringTable('041104b0', [
+        StringStruct('CompanyName', 'suto648'),
+        StringStruct('FileDescription', 'VRChat 動画URL変換'),
+        StringStruct('FileVersion', '2.0.0'),
+        StringStruct('InternalName', 'vrc-video-url'),
+        StringStruct('LegalCopyright', 'suto648 (MIT License)'),
+        StringStruct('OriginalFilename', 'vrc-video-url.exe'),
+        StringStruct('ProductName', 'VRChat 動画URL変換'),
+        StringStruct('ProductVersion', '2.0.0')
+      ])
+    ]),
+    VarFileInfo([VarStruct('Translation', [1041, 1200])])
+  ]
+)

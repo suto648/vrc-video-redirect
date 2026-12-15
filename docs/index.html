@@ -270,8 +270,6 @@ footer small{display:block;width:100%;font-size:.75rem;opacity:.8}
 <section class="help" id="help">
   <h2>流れないときは</h2>
   <ol class="checks">
-    <li><b>プレイヤーが Stream になっていませんか</b>
-      <span>Video に切り替えてください。</span></li>
     <li id="ruItem"><b>ロシアで配信が止められている動画は流れません</b>
       <span>変換サービスのサーバーが、YouTube からロシアとして扱われるためです（新時代・ウタカタララバイ・Tot Musica など）。この Web 版では、貼る前に見分けられません。</span></li>
   </ol>
@@ -304,10 +302,10 @@ footer small{display:block;width:100%;font-size:.75rem;opacity:.8}
       <h3>アプリ版</h3>
       <p class="lead">拡張機能で NG が出る動画も、流せる URL を作れます</p>
       <p>変換サービスを通さず、あなたのパソコンで直接変換するからです。この変換はブラウザの中ではできないので、アプリでしか使えません。</p>
-      <!-- 2026-12-13 作者が試し終えるまで押せなくしておく。戻す時は disabled を外し、
-           文言を「アプリを入手」・下の small を「Windows 用・インストール不要」に戻す -->
-      <small>Windows 用・いま公開の準備をしています</small>
-      <div class="foot"><button class="get" id="get" type="button" disabled>準備中</button></div>
+      <div class="foot">
+        <button class="get" id="get" type="button">アプリを入手</button>
+        <small>Windows・Mac 用・無料</small>
+      </div>
     </article>
   </div>
 </section>
@@ -324,7 +322,7 @@ footer small{display:block;width:100%;font-size:.75rem;opacity:.8}
 <div id="toast"></div>
 
 <script>
-const GW="https://r.0cm.org/?url=", KS="https://ksync.arcanescripts.com/custom/redir-url?videoUrl=", APP="https://github.com/suto648/vrc-video-redirect/releases", REPORT="https://docs.google.com/forms/d/e/1FAIpQLSe1BtI1IWm3UAswLJ8BhBaIAMTPQczIflzlIMbgvkvom36XLg/formResponse?entry.1279008951=";
+const GW="https://r.0cm.org/?url=", KS="https://ksync.arcanescripts.com/custom/redir-url?videoUrl=", APP="https://github.com/suto648/vrc-video-redirect/releases/latest", REPORT="https://docs.google.com/forms/d/e/1FAIpQLSe1BtI1IWm3UAswLJ8BhBaIAMTPQczIflzlIMbgvkvom36XLg/formResponse?entry.1279008951=";
 const $=id=>document.getElementById(id);
 let cur=null, seq=0, kMode=localStorage.getItem("kmode")||"plain";
 

@@ -14,14 +14,29 @@ cookies.txt
 cache.json
 yt-dlp.exe
 yt-dlp.exe.old
+deno.exe
+deno.exe.new
 
 # ビルド成果物。配布は Releases から行うのでリポジトリには入れない
 build/
 dist/
-release/
+release/*
+# Windows のインストーラーに入れる説明書は元として残す
+!release/はじめにお読みください.txt
 *.spec
 *.bak-*
 vrc-video-url-extension.zip
 
 # 改修の台帳(今・経緯)と調べの道具。公開しない
 _work/
+
+# アプリが取ってくる yt-dlp・deno の置き場(ソースから動かした時)
+tools/
+!installer/*.spec
+!installer/mac/*.spec
+# 古い zip を広げた物(手元の試し)
+vrc-video-url-win/
+dist-installer/
+dist-mac/
+installer/mac/seed/
+installer/mac/app.icns

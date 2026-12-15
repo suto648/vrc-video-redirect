@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VRChat 動画URL変換 アプリ版</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>&#127916;</text></svg>">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+/* ── トークン ──
+   アプリ版は暖色に振る。Web 版(青緑)と並べても一目で別物と分かるように。
+   Web 版の「アプリ版」の欄と同じ琥珀色を主の色にして、案内とつながるようにする */
+:root{
+  --ground:#eeebe6;
+  --raise:#ffffff;
+  --inset:#e4dfd7;
+  --ink:#1d1810;
+  --ink-2:#675e51;
+  --rule:#d3ccc1;
+  --go:#8a5a10;  --go-ink:#ffffff;
+  --ok:#2f6b34;  --bad:#a3372a;  --warn:#8a5a10;
+  --focus:#8a5a10;
+
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:36px; --s7:56px;
+  --sans:"Yu Gothic UI","Hiragino Sans","Hiragino Kaku Gothic ProN",Meiryo,system-ui,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"BIZ UDGothic",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#191612; --raise:#231f19; --inset:#12100d;
+    --ink:#eee9e1; --ink-2:#a59c8e; --rule:#3a342b;
+    --go:#e0a94a; --go-ink:#1f1405;
+    --ok:#6fc07a; --bad:#f08573; --warn:#e0a94a; --focus:#e0a94a;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#191612; --raise:#231f19; --inset:#12100d;
+  --ink:#eee9e1; --ink-2:#a59c8e; --rule:#3a342b;
+  --go:#e0a94a; --go-ink:#1f1405;
+  --ok:#6fc07a; --bad:#f08573; --warn:#e0a94a; --focus:#e0a94a;
+}
+
+html{color-scheme:light dark}
+body{background:var(--ground);color:var(--ink);font-family:var(--sans);
+  font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased}
+:where(a,button,input,summary):focus-visible{outline:2px solid var(--focus);
+  outline-offset:2px;border-radius:4px}
+
+.page{max-width:52rem;margin:0 auto;padding:var(--s5) var(--s5) var(--s7);
+  display:flex;flex-direction:column;gap:var(--s6)}
+
+/* ── 見出し帯: 名前・「アプリ版」・明暗 ── */
+.top{display:flex;align-items:center;gap:var(--s3);flex-wrap:nowrap}
+.top b{font-weight:700;font-size:.95rem;white-space:nowrap}
+.badge{font-size:.72rem;font-weight:700;padding:1px var(--s3);border-radius:99px;
+  background:var(--go);color:var(--go-ink);white-space:nowrap}
+.top .grow{flex:1}
+#theme{flex:none;font:inherit;font-size:.75rem;padding:3px var(--s3);cursor:pointer;
+  border:1px solid var(--rule);border-radius:99px;background:transparent;
+  color:var(--ink-2);white-space:nowrap}
+#theme:hover{border-color:var(--go);color:var(--go)}
+
+/* ── 状態の帯: このアプリが今どうなっているか ── */
+.status{display:grid;grid-template-columns:auto 1fr;gap:var(--s1) var(--s3);
+  align-items:baseline;padding:var(--s3) var(--s4);border:1px solid var(--rule);
+  border-radius:10px;background:var(--inset);font-size:.85rem}
+.status .k{font-weight:700;color:var(--ink-2);white-space:nowrap}
+.status .v{display:flex;gap:var(--s2);align-items:baseline;min-width:0}
+.dot{flex:none;width:.6rem;height:.6rem;border-radius:99px;background:var(--ink-2);
+  transform:translateY(-.05rem)}
+.dot.ok{background:var(--ok)} .dot.warn{background:var(--warn)} .dot.bad{background:var(--bad)}
+.dot.busy{background:var(--go);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+.status details{grid-column:2;font-size:.8rem;color:var(--ink-2)}
+.status summary{cursor:pointer;color:var(--go);font-weight:700}
+.about{margin-top:var(--s2);display:flex;flex-direction:column;gap:var(--s2);
+  color:var(--ink-2);line-height:1.65}
+.about b{color:var(--ink)}
+.about dl{display:grid;grid-template-columns:auto 1fr;gap:var(--s1) var(--s3)}
+.about dt{font-weight:700;color:var(--ink);white-space:nowrap}
+@media (max-width:560px){.about dl{grid-template-columns:1fr}.about dd{margin-bottom:var(--s1)}}
+.status pre{font-family:var(--mono);font-size:.75rem;white-space:pre-wrap;color:var(--ink);
+  background:var(--raise);border:1px solid var(--rule);border-radius:6px;padding:var(--s2) var(--s3)}
+
+/* ── 頼む ── */
+.ask{display:flex;flex-direction:column;gap:var(--s4)}
+h1{font-weight:900;font-size:clamp(1.6rem,4.2vw,2.3rem);line-height:1.35}
+h1 .p{display:inline-block}
+.entry{display:flex;gap:var(--s2)}
+#in{flex:1;min-width:0;font:inherit;font-size:1.05rem;padding:var(--s4);
+  border:2.5px solid var(--ink);border-radius:8px;background:var(--raise);color:var(--ink)}
+#in::placeholder{color:var(--ink-2);opacity:.7}
+#in:focus{outline:none;border-color:var(--go);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--go) 25%,transparent)}
+#paste{flex:none;font:inherit;font-weight:700;padding:0 var(--s5);cursor:pointer;
+  border:0;border-radius:8px;background:var(--go);color:var(--go-ink)}
+#paste:hover{filter:brightness(1.1)}
+.err{font-size:.88rem;color:var(--bad)}
+
+/* ── 答え ── */
+.result{display:flex;flex-direction:column;gap:var(--s3)}
+.eyebrow{font-weight:700;font-size:.78rem;letter-spacing:.08em;color:var(--ink-2)}
+.slab{background:var(--raise);border:1px solid var(--rule);border-radius:10px;
+  padding:var(--s5);display:flex;flex-direction:column;gap:var(--s4);
+  box-shadow:0 1px 1px rgba(29,24,16,.04),0 14px 34px -20px rgba(29,24,16,.45)}
+.clip{display:flex;gap:var(--s4);align-items:center}
+.clip img{width:132px;height:74px;object-fit:cover;flex:none;border-radius:6px;background:var(--inset)}
+.clip div{min-width:0}
+.clip b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clip small{display:block;font-size:.8rem;color:var(--ink-2)}
+/* 今どの段階か。待ち時間が長いので、何をしているかを出す */
+.work{display:flex;gap:var(--s3);align-items:center;font-size:.9rem;color:var(--ink-2)}
+.work i{flex:none;width:1rem;height:1rem;border-radius:99px;border:2px solid var(--rule);
+  border-top-color:var(--go);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* どちらの道で作った URL か。ここが一番大事な違いなので、色と言葉の両方で示す */
+.route{display:flex;flex-direction:column;gap:var(--s1);padding:var(--s3) var(--s4);
+  border-radius:8px;border-left:4px solid var(--ok);
+  background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.route.own{border-left-color:var(--go);background:color-mix(in srgb,var(--go) 9%,transparent)}
+.route b{font-weight:700}
+.route span{font-size:.85rem;color:var(--ink-2)}
+.pickrow{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3)}
+.pickrow>span{font-size:.85rem;color:var(--ink-2)}
+.pick{display:inline-flex;gap:var(--s1)}
+.pick button{font:inherit;font-size:.85rem;padding:var(--s2) var(--s4);cursor:pointer;
+  border:1.5px solid var(--rule);background:transparent;color:var(--ink-2);
+  white-space:nowrap;border-radius:6px}
+.pick button[aria-pressed="true"]{border-color:var(--go);color:var(--go);font-weight:700;
+  background:color-mix(in srgb,var(--go) 8%,transparent)}
+.take{display:flex;gap:var(--s2)}
+.take input{flex:1;min-width:0;font-family:var(--mono);font-size:.78rem;padding:var(--s3);
+  border:1px solid var(--rule);border-radius:6px;background:var(--inset);color:var(--ink)}
+.take button{flex:none;font:inherit;font-weight:700;padding:var(--s3) var(--s5);cursor:pointer;
+  border:0;border-radius:6px;background:var(--go);color:var(--go-ink);white-space:nowrap}
+.take button:hover{filter:brightness(1.1)}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4)}
+.chip{font-size:.8rem;font-weight:500;padding:2px var(--s3);border-radius:99px;
+  font-variant-numeric:tabular-nums}
+.chip.good{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.chip.warn{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.again{margin-left:auto;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;
+  padding:var(--s1) var(--s4);border:1.5px solid var(--go);border-radius:6px;
+  background:transparent;color:var(--go)}
+.again:hover{background:var(--go);color:var(--go-ink)}
+.ipnote{font-size:.82rem;color:var(--ink-2);padding-top:var(--s3);border-top:1px dashed var(--rule)}
+.ipnote b{color:var(--ink)}
+.ipnote a{color:var(--go);font-weight:700}
+
+/* ── 流れないときは ── */
+.help{display:flex;flex-direction:column;gap:var(--s3)}
+.help h2{font-weight:700;font-size:1.15rem}
+.checks{list-style:none;display:flex;flex-direction:column;gap:var(--s3);counter-reset:c}
+.checks li{display:grid;grid-template-columns:auto 1fr;column-gap:var(--s3);counter-increment:c}
+.checks li::before{content:counter(c);grid-row:span 2;width:1.6rem;height:1.6rem;
+  margin-top:.1rem;border-radius:99px;border:1.5px solid var(--rule);display:grid;
+  place-items:center;font-size:.78rem;font-weight:700;color:var(--ink-2)}
+.checks b{font-weight:700}
+.checks span{font-size:.85rem;color:var(--ink-2)}
+
+footer{border-top:1px solid var(--rule);padding-top:var(--s4);display:flex;flex-wrap:wrap;
+  gap:var(--s2) var(--s5);align-items:baseline;font-size:.8rem;color:var(--ink-2)}
+footer a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--rule)}
+footer a:hover{color:var(--go);border-color:var(--go)}
+footer .grow{flex:1 1 auto;white-space:nowrap}
+footer small{display:block;width:100%;font-size:.75rem;opacity:.8}
+@media (max-width:560px){footer .grow{flex-basis:100%}}
+
+#toast{position:fixed;left:50%;bottom:var(--s5);transform:translate(-50%,10px);
+  background:var(--ink);color:var(--ground);font-weight:700;font-size:.85rem;
+  padding:var(--s3) var(--s5);border-radius:99px;opacity:0;pointer-events:none;
+  transition:opacity .18s,transform .18s;z-index:9}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="top">
+  <b>VRChat 動画URL変換</b>
+  <span class="badge">アプリ版</span>
+  <span class="grow"></span>
+  <button id="theme" type="button" title="明るさを切り替える"></button>
+</div>
+
+<div class="status" aria-live="polite">
+  <span class="k">yt-dlp</span>
+  <span class="v"><i class="dot busy" id="ydot"></i><span id="ytxt">確かめています…</span></span>
+  <span class="k">deno</span>
+  <span class="v"><i class="dot busy" id="jdot"></i><span id="jtxt">確かめています…</span></span>
+  <span class="k">通信</span>
+  <span class="v"><i class="dot" id="ndot"></i><span id="ntxt">確かめています…</span></span>
+  <details class="hide" id="hidehow">
+    <summary>IP アドレスについて</summary>
+    <div class="about">
+      <p>IP アドレスは、インターネット上の住所のような番号です。ふだん Web サイトを見るだけでも、相手のサイトには毎回伝わっています。<b>知られても、大きな危険はほとんどありません。</b></p>
+      <dl>
+        <dt>分かること</dt><dd>国、契約している回線の会社、おおまかな地域(外れることも多い)</dd>
+        <dt>分からないこと</dt><dd>住所・名前・電話番号など、あなた個人を特定できること</dd>
+        <dt>起こりうること</dt><dd>まれに、回線へ大量の通信を送りつける嫌がらせの的になることがあります。ほとんどの人には関係ありません。</dd>
+      </dl>
+      <p>それでも気になる場合は、隠すこともできます。Cloudflare WARP(無料)を proxy モードで動かすと、このアプリが自動で見つけて使います。</p>
+      <pre>winget install --id Cloudflare.CloudflareWARP
+warp-cli registration new
+warp-cli mode proxy
+warp-cli proxy port 40000
+warp-cli connect</pre>
+      <p>動かしたら、このアプリを起動し直してください。</p>
+    </div>
+  </details>
+</div>
+
+<section class="ask">
+  <h1><span class="p">流したい動画の</span><span class="p">URLを貼ってください</span></h1>
+  <div class="entry">
+    <input id="in" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" spellcheck="false" autofocus>
+    <button id="paste" type="button">貼り付け</button>
+  </div>
+  <p class="err hide" id="err"></p>
+</section>
+
+<section class="result hide" id="result">
+  <div class="slab">
+    <div class="clip">
+      <img id="thumb" alt="">
+      <div><b id="title"></b><small id="sub"></small></div>
+    </div>
+
+    <div class="work" id="work"><i></i><span id="worktxt"></span></div>
+
+    <div id="answer" class="hide" style="display:flex;flex-direction:column;gap:var(--s4)">
+      <div class="route" id="route"><b id="routeT"></b><span id="routeS"></span></div>
+      <div class="pickrow" id="pickrow">
+        <span>どのワールドで使いますか</span>
+        <div class="pick" id="pick">
+          <button data-v="plain" type="button">ふつうのワールド</button>
+          <button data-v="gw" type="button">カラオケワールド</button>
+        </div>
+      </div>
+      <div class="take">
+        <input id="url" readonly>
+        <button id="copy" type="button">コピー</button>
+      </div>
+      <div class="meta">
+        <span class="chip" id="chip"></span>
+        <button class="again hide" id="again" type="button">作り直す</button>
+      </div>
+      <p class="ipnote hide" id="ipnote"><b>この URL には、あなたの回線の IP アドレスが入っています。</b>
+        同じインスタンスの人が URL 欄や履歴で見られますが、住所や名前が分かるものではありません。
+        くわしくは <a href="#hidehow" id="ipmore">IP アドレスについて</a>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="help">
+  <h2>流れないときは</h2>
+  <ol class="checks">
+    <li><b>このパソコンで作った URL は、約6時間で使えなくなります</b>
+      <span>流れなくなったら「作り直す」を押して、もう一度貼ってください。</span></li>
+    <li><b>「再生を確かめられませんでした」と出る動画</b>
+      <span>YouTube の仕組みが変わったのかもしれません。アプリを起動し直すと、yt-dlp の新しい版が出ていないか確かめて、あれば入れ替えます。</span></li>
+  </ol>
+</section>
+
+<footer>
+  <span class="grow">作った人 <a href="__CONTACT__" target="_blank" rel="noopener">__CONTACTNAME__</a></span>
+  <a href="__SOURCE__" target="_blank" rel="noopener">ソース</a>
+  <a href="__COFFEE__" target="_blank" rel="noopener">支援</a>
+  <small>VRChat 社・YouTube とは関係のない、個人が作った道具です。動画の権利は各権利者に帰属します。</small>
+</footer>
+
+</div>
+<div id="toast"></div>
+
+<script>
+const GW="__GATEWAY__", KS="__KSYNC__";
+const $=id=>document.getElementById(id);
+let cur=null, seq=0, kMode=localStorage.getItem("kmode")||"plain";
+
+const pick=s=>{s=(s||"").trim();
+  for(const p of [/[?&]v=([A-Za-z0-9_-]{11})/,/youtu\.be\/([A-Za-z0-9_-]{11})/,
+                  /\/shorts\/([A-Za-z0-9_-]{11})/,/\/embed\/([A-Za-z0-9_-]{11})/,
+                  /\/live\/([A-Za-z0-9_-]{11})/,/^([A-Za-z0-9_-]{11})$/]){
+    const m=s.match(p); if(m) return m[1];}
+  return null;};
+const hms=s=>{s=Math.round(s||0);const h=(s/3600)|0,m=((s%3600)/60)|0,x=s%60;
+  return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0");};
+const remain=t=>{const m=Math.max(0,Math.round((t*1000-Date.now())/60000));
+  return m>=60?"あと約"+((m/60)|0)+"時間":"あと約"+m+"分";};
+const ksyncUrl=id=>{const b=KS+"https://www.youtube.com/watch?v="+id;
+  return kMode==="gw"? GW+b : b;};
+/* このパソコンで作った直リンクをカラオケワールド用にする。r.0cm.org は ?url= の中身を1回ほどいて
+   転送し、「&」から後ろは自分あての指定として読む。そこで「%」→「%25」、「&」→「%26」に置き換えて
+   渡すと、ほどいた時にちょうど元のリンクに戻る(2026-12-15 カラオケワールドで流れた形)。
+   「%」を先に置き換える(逆だと「%26」の「%」まで置き換わる)。「+」「#」も念のため置き換える */
+const gwWrap=u=>GW+u.replace(/%/g,"%25").replace(/&/g,"%26").replace(/\+/g,"%2B").replace(/#/g,"%23");
+const ownUrl=d=>kMode==="gw"? gwWrap(d) : d;
+
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");
+  clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),1500);}
+async function copy(v,btn){
+  if(!v) return;
+  // 専用の窓の中では、アプリ本体がクリップボードに書く(窓の中では、変換が終わった後の
+  // 自動コピーが黙って失敗することがあるため)
+  const api=window.pywebview&&window.pywebview.api;
+  try{ if(api&&api.copy){ if(!(await api.copy(v))) throw new Error("copy"); }
+       else await navigator.clipboard.writeText(v); }
+  catch(e){ const i=document.createElement("textarea");i.value=v;document.body.append(i);
+            i.select();document.execCommand("copy");i.remove(); }
+  if(btn){const t=btn.textContent;btn.textContent="コピーした";
+          setTimeout(()=>{btn.textContent=t;},1200);}
+  toast("コピーしました");
+}
+function fail(t){$("err").textContent=t;$("err").classList.remove("hide");
+  $("result").classList.add("hide"); cur=null;}
+function working(t){$("worktxt").textContent=t;$("work").classList.remove("hide");
+  $("answer").classList.add("hide");}
+
+/* ── 状態の帯 ── */
+let proxied=false;
+async function status(){
+  try{
+    const s=await (await fetch("/api/status")).json(), y=s.ytdlp||{};
+    proxied=!!s.proxied;
+    const d=$("ydot"), t=$("ytxt");
+    const ph={checking:["busy","新しい版が出ていないか確かめています…"],
+      updating:["busy",(y.latest||"新しい版")+" に入れ替えています…"],
+      latest:["ok",(y.current||"")+"(最新)"],
+      updated:["ok",(y.current||"")+" に入れ替えました(最新)"],
+      failed:["warn",(y.current?y.current+" のまま。":"")+"新しい版を確かめられませんでした"],
+      skipped:["ok",(y.current||"")],
+      off:["ok",(y.current||"")+"(自動の更新は切ってあります)"],
+      idle:["busy","確かめています…"]}[y.phase]||["busy","確かめています…"];
+    d.className="dot "+ph[0]; t.textContent=ph[1];
+    const j=s.deno||{};
+    const jp={installing:["busy","取得しています(約 44MB・初回だけ)…"],
+      ready:["ok",(j.version||"")+"(用意できています)"],
+      failed:["warn","取得できませんでした。一部の動画は変換できないことがあります"],
+      missing:["warn","見つかりません。一部の動画は変換できないことがあります"],
+      idle:["busy","確かめています…"]}[j.phase]||["busy","確かめています…"];
+    $("jdot").className="dot "+jp[0]; $("jtxt").textContent=jp[1];
+    $("ndot").className="dot"+(proxied?" ok":"");
+    $("ntxt").textContent=proxied
+      ? "WARP などのプロキシを通しています。このパソコンで作った URL に、あなたの IP は入りません"
+      : "直接つないでいます。このパソコンで作った URL には、あなたの IP アドレスが入ります";
+    $("hidehow").classList.toggle("hide",proxied);
+    if(s.ready===false||["checking","updating","idle"].includes(y.phase)||["installing","idle"].includes(j.phase))
+      setTimeout(status,2000);
+  }catch(e){ setTimeout(status,3000); }
+}
+status();
+
+/* ── 変換 ──
+   1. 動画の名前とサムネイルを出す
+   2. 変換サービスで流せるか確かめる(流せるならそれを使う。あなたの IP は入らない)
+   3. 流せない時だけ、このパソコンの yt-dlp で変換する */
+async function run(raw){
+  const id=pick(raw);
+  $("err").classList.add("hide");
+  if(!id){ $("result").classList.add("hide");
+    if(raw.trim()) fail("YouTube のリンクが見つかりません。アドレスをそのまま貼ってください。");
+    return; }
+  // 貼り付けと入力の両方から同じ動画で呼ばれることがある。同じ動画なら2度目は何もしない
+  // (変換サービスや YouTube への問い合わせを重ねない)。作り直しは「作り直す」で行う
+  if(cur && cur.id===id) return;
+  const my=++seq;
+  cur={id};
+  $("result").classList.remove("hide");
+  $("thumb").src="https://i.ytimg.com/vi/"+id+"/mqdefault.jpg";
+  $("title").textContent="読み込み中…"; $("sub").textContent="";
+  fetch("https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v="+id+"&format=json")
+    .then(r=>r.ok?r.json():null).then(j=>{ if(my!==seq||!j) return;
+      $("title").textContent=j.title; $("title").title=j.title; $("sub").textContent=j.author_name||""; })
+    .catch(()=>{});
+
+  working("変換サービスで流せるか確かめています…(初めての動画は 10〜15 秒かかります)");
+  let k=null;
+  try{ k=await (await fetch("/api/ksync?v="+id)).json(); }catch(e){}
+  if(my!==seq) return;
+  if(k && k.ok){ showKsync(); return; }
+  cur.why = k && k.reason==="ru"
+    ? "ロシアで配信が止められている動画なので、このパソコンで変換しました。"
+    : "変換サービスが今この動画を変換できなかったので、このパソコンで変換しました。";
+  await own(false, my);
+}
+
+function showKsync(){
+  cur.route="ksync";
+  $("route").className="route";
+  $("routeT").textContent="変換サービスの URL";
+  $("routeS").textContent="流せることを確かめました。あなたの IP アドレスは入りません。";
+  $("pickrow").classList.remove("hide");
+  $("url").value=ksyncUrl(cur.id);
+  $("chip").className="chip hide"; $("again").classList.add("hide");
+  $("ipnote").classList.add("hide");
+  done();
+}
+
+async function own(fresh, my){
+  working(fresh ? "このパソコンで作り直しています…" : "このパソコンで変換しています…");
+  let j=null;
+  try{ j=await (await fetch("/api/resolve?v="+cur.id+(fresh?"&fresh=1":""))).json(); }
+  catch(e){ j={ok:false,error:e.message}; }
+  if(my!==seq) return;
+  if(!j.ok){ fail("変換できませんでした: "+(j.error||"")); return; }
+  cur.route="own";
+  if(j.title){ $("title").textContent=j.title; $("title").title=j.title; }
+  $("sub").textContent=[j.uploader, j.duration?hms(j.duration):""].filter(Boolean).join(" · ");
+  $("route").className="route own";
+  $("routeT").textContent="このパソコンで作った URL";
+  $("routeS").textContent=cur.why||"このパソコンで変換しました。";
+  $("pickrow").classList.remove("hide");
+  cur.direct=j.direct_url||"";
+  $("url").value=ownUrl(cur.direct);
+  $("chip").className="chip "+(j.preflight_ok?"good":"warn");
+  $("chip").textContent=(j.preflight_ok?"再生できることを確かめました":"再生を確かめられませんでした")+" · "+remain(j.expires_at);
+  $("again").classList.remove("hide");
+  $("ipnote").classList.toggle("hide", !!j.proxied);
+  done();
+}
+
+function done(){
+  $("work").classList.add("hide"); $("answer").classList.remove("hide");
+  copy($("url").value);
+}
+
+/* 明暗の切替。初回は OS の設定に従い、押した後はその選択を覚える */
+const T=$("theme");
+function applyTheme(v){
+  if(v) document.documentElement.setAttribute("data-theme",v);
+  else document.documentElement.removeAttribute("data-theme");
+  const dark = v ? v==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  T.textContent = dark ? "◑ 明るく" : "◐ 暗く";
+}
+applyTheme(localStorage.getItem("theme"));
+T.onclick=()=>{
+  const now=document.documentElement.getAttribute("data-theme")
+    || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+  const next=now==="dark"?"light":"dark";
+  localStorage.setItem("theme",next); applyTheme(next);
+};
+
+$("copy").onclick=()=>copy($("url").value,$("copy"));
+$("again").onclick=()=>{ if(cur) own(true, seq); };
+$("ipmore").onclick=e=>{ e.preventDefault(); const d=$("hidehow"); d.open=true;
+  d.scrollIntoView({behavior:"smooth",block:"start"}); };
+const markPick=()=>$("pick").querySelectorAll("button").forEach(b=>
+  b.setAttribute("aria-pressed", String(b.dataset.v===kMode)));
+$("pick").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  kMode=b.dataset.v; localStorage.setItem("kmode",kMode); markPick();
+  if(cur&&cur.route==="ksync"){ $("url").value=ksyncUrl(cur.id); copy($("url").value); }
+  if(cur&&cur.route==="own"&&cur.direct){ $("url").value=ownUrl(cur.direct); copy($("url").value); }
+});
+markPick();
+$("paste").onclick=async()=>{
+  // 専用の窓の中では、アプリ本体がクリップボードを読む(窓の中の読み取りは許可の確認が出るため)
+  const api=window.pywebview&&window.pywebview.api;
+  try{ const t=(api&&api.paste)? await api.paste() : await navigator.clipboard.readText();
+       $("in").value=t; run(t); }
+  catch(e){ $("in").focus();
+    fail("クリップボードを読めませんでした。"+(/Mac/.test(navigator.platform)?"⌘V":"Ctrl+V")+" で貼ってください。"); }
+};
+let timer;
+$("in").addEventListener("input",e=>{clearTimeout(timer);const v=e.target.value;
+  timer=setTimeout(()=>run(v),320);});
+$("in").addEventListener("paste",()=>setTimeout(()=>run($("in").value),0));
+$("in").addEventListener("focus",e=>e.target.select());
+$("url").addEventListener("focus",e=>e.target.select());
+</script>
+</body>
+</html>

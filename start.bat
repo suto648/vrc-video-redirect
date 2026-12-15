@@ -10,6 +10,8 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-start "" http://localhost:8080/
-python server.py --port 8080
+echo Starting ... the browser opens when ready.
+rem The app opens the browser itself after it has started, on the port it actually got
+rem (8080, or the next free one if an older copy is still using 8080).
+python server.py --port 8080 --open
 pause

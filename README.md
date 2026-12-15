@@ -35,7 +35,7 @@ format 18 は `player_client=android` を指定した時にだけ返ってくる
 |---|---|---|
 | **拡張機能** | [Chrome ウェブストア](https://chromewebstore.google.com/detail/cpkkdlgpjkbkhjimbnkeonnadjnlmegm) | YouTube を見ながら使う。**右クリックで変換**でき、流せない動画はアイコンで警告 |
 | **Web 版** | https://suto648.github.io/vrc-video-redirect/ | 入れずに今すぐ使う。URL を渡すだけで人にも勧められる |
-| **アプリ版** | [Releases](https://github.com/suto648/vrc-video-redirect/releases) | **すべての動画を流したい**。ほかの2つで流せない動画も変換できる |
+| **アプリ版**(Windows・Mac) | [Releases](https://github.com/suto648/vrc-video-redirect/releases/latest) | **すべての動画を流したい**。ほかの2つで流せない動画も変換できる |
 
 拡張機能だけができること: ブラウザの拡張機能は CORS の制限を受けないため、
 **その動画がロシアで配信停止されていないか**を事前に判定できます（Web 版では原理的に不可能）。
@@ -43,6 +43,32 @@ format 18 は `player_client=android` を指定した時にだけ返ってくる
 
 アプリ版だけができること: 自分のパソコンで直接変換するため、
 外部の変換サービスが対応できない動画も流せます。
+
+### アプリ版の入れ方
+
+[Releases](https://github.com/suto648/vrc-video-redirect/releases/latest) から、使っているパソコンに合う方を取ってください。
+
+**Windows** — `vrc-video-url-setup-<版>.exe`
+
+1. ダウンロードしたファイルを開きます。「Windows によって PC が保護されました」と出たら、「詳細情報」→「実行」を押します（個人が作ったアプリで、署名をしていないため）
+2. 画面に従って入れると、スタートメニュー（とデスクトップ）に「VRChat 動画URL変換」ができます
+3. 開くと専用の窓が出ます。YouTube の URL を貼ると、VRChat に貼る URL が出ます
+
+管理者の権限は要りません。消すときは「設定」→「アプリ」から消せます。
+
+**Mac** — `vrc-video-url-mac-<版>.dmg`（Intel・Apple シリコンの両方で動きます）
+
+1. dmg を開き、中の「VRChat 動画URL変換」をダブルクリックします
+2. Apple の審査を通していないため、初めてだけ Mac が止めます。「完了」を押し、「システム設定」→「プライバシーとセキュリティ」の下の方にある「このまま開く」を押します。もう一度出る確認でも「このまま開く」を押し、パスワードを入れます
+3. 「アプリケーションフォルダへ移しますか?」と出たら「アプリケーションへ移す」を押します。次からは「アプリケーション」や Launchpad から開けます
+
+くわしい手順は、それぞれに入っている「はじめにお読みください.txt」にあります。
+
+カラオケワールドで使うときは、URL の下の「カラオケワールド」を押してください。
+カラオケワールドに貼れる形（`https://r.0cm.org/?url=` を頭に付け、`%`→`%25`・`&`→`%26` にした形）に変わります。
+
+アプリが使う yt-dlp は同梱してあり、起動のたびに新しい版を確かめて、出ていれば入れ替えます。deno は初回に取ってきます（約 44MB）。
+アプリはこのパソコンの中（`127.0.0.1`）だけで受け、外からはつながりません。
 
 ### 開発版を読み込む
 
@@ -56,7 +82,7 @@ format 18 は `player_client=android` を指定した時にだけ返ってくる
 
 ### 画面を直すとき
 
-Web 版とアプリ版の画面は `ui.src.html` 1つから作っている。編集したら次を実行する。
+Web 版の画面は `ui.src.html`、アプリ版の画面は `app.src.html` から作っている。編集したら次を実行する。
 
 ```bash
 python build.py
@@ -64,23 +90,32 @@ python build.py
 
 `docs/index.html`（Web 版）と `server.py` の `INDEX_HTML`（アプリ版）が更新される。
 
+### アプリ版を作るとき
+
+| | 手順 | できる物 |
+|---|---|---|
+| Windows | `python installer/make_release.py`（PyInstaller・pywebview・[Inno Setup 6](https://jrsoftware.org/isinfo.php) が要る。`release/yt-dlp.exe` を同梱する） | `dist-installer/vrc-video-url-setup-<版>.exe` |
+| Mac | Mac の上で `python3 installer/mac/build_mac.py`（PyInstaller・pywebview が要る。yt-dlp は配布元の値と照合して取る） | `dist-mac/vrc-video-url-mac-<版>.dmg` |
+
+版は `installer/version_info.txt` に書く。アイコンは `python installer/make_icon.py amber` で作り直せる。
+
 ---
 
-## 使い方
+## ソースから動かす
 
 ```bash
 pip install -r requirements.txt
-python server.py
+python server.py            # 起動したら、ブラウザで http://localhost:8080/ を開く（--open で自動で開く）
+python server.py --window   # アプリ版と同じ専用の窓で開く（pywebview が要る）
 ```
 
-ブラウザで `http://localhost:8080/` を開き、YouTube の URL を貼るだけ。
+YouTube の URL を貼るだけ。
 プレイリスト付きの URL でも、動画IDだけでもよい。
 
 貼った瞬間に解決し、**サーバー側で実際に先頭を取得して再生できるか確認してから**結果を出す。
 「再生確認OK」が出ていれば、そのURLは鳴る。
 
-出てくる URL をそのまま動画プレイヤーに貼る。**USharpVideo の場合は「Video」モードで**
-（Stream ではない。Video モードは Unity の動画プレイヤー、Stream は AVPro）。
+出てくる URL をそのまま動画プレイヤーに貼る。
 
 ### ⚠ プロキシについて（重要）
 
@@ -88,7 +123,8 @@ python server.py
 そのURLを貼ると、**同じインスタンスにいる全員がその IP を読める**（動画プレイヤーは
 URL 欄と履歴に表示する）。
 
-そのため既定でプロキシを自動検出し、見つからなければ**起動を拒否する**。
+そのため既定でプロキシを自動検出し、見つかれば黙って使う。見つからなければ、そのまま直接つなぎ、
+URL に自分の IP が入ることを画面とログに出す（困る人ばかりではないので、事実を知らせて選んでもらう）。
 
 推奨は Cloudflare WARP の proxy モード（無料）。**システムの通信経路を変えないので、
 ゲーム中に回線が切り替わることはない**（ローカルにポートを開くだけ）。
@@ -105,13 +141,15 @@ warp-cli connect
 
 | 起動 | 挙動 |
 |---|---|
-| `python server.py` | プロキシを自動検出。無ければ止まる（既定・推奨） |
+| `python server.py` | プロキシを自動検出。無ければ直接つなぐ（既定） |
 | `python server.py --proxy socks5://127.0.0.1:1080` | 指定したプロキシを使う |
-| `python server.py --no-proxy` | **危険**。自分の IP が焼き込まれる |
+| `python server.py --no-proxy` | プロキシを探さない。自分の IP が焼き込まれる |
 
 ---
 
 ## 公開して使う場合
+
+既定ではこのパソコンの中（`127.0.0.1`）だけで受ける。ほかの機械から開くときは `--host 0.0.0.0` を付ける。
 
 ローカルのままでも「解決済み直リンク」は使える（`*.googlevideo.com` は VRChat の
 全体許可リストにあるのでどのワールドでも通る）。ただし**約6時間で期限切れ**になる。
@@ -146,7 +184,7 @@ python check_world.py wrld_xxxxxxxx --host 自分のドメイン
 | `GET /api/ksync?v=<ID>` | 第三者サービス ksync 経由のURLと、それが今使えるかの確認 |
 | `GET /healthz` | 死活監視 |
 
-オプション: `--port` `--proxy` `--no-proxy` `--cookies` `--gateway` `-v`
+オプション: `--host` `--port` `--proxy` `--no-proxy` `--cookies` `--gateway` `--window` `--no-auto-update` `--update-ytdlp` `-v`
 
 ---
 
@@ -168,9 +206,10 @@ python check_world.py wrld_xxxxxxxx --host 自分のドメイン
 ## 限界
 
 - **YouTube の仕様変更で壊れる。** format 18 が android クライアントからも消えたら詰む
-- **yt-dlp は常に最新に。** `pip install -U yt-dlp` を定期的に
+- **yt-dlp は常に最新に。** アプリ版は起動のたびに新しい版を確かめて入れ替える。ソースから動かすときは `python server.py --update-ytdlp`
 - **画質は 360p 固定。** format 18 にはそれしかない
 - **直リンクは約6時間で期限切れ**
+- **直リンクは、作った回線の国の外では流れないことがある**（日本で作った物には `gcr=jp` が付く）
 - **YouTube の利用規約**（ストリームの抽出）には抵触する。個人利用の範囲で
 
 ---
